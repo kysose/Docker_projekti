@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <title>Docker esittely</title>
+</head>
+<body>
+  <!-- Navigaatio --> 
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4"> 
+    <div class="container-fluid"> 
+      <a class="navbar-brand" href="index.html">Docker Demo</a> 
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav">
+        <li class="nav-item"><a class="nav-link" href="docker.html">Docker</a></li>
+        <li class="nav-item"><a class="nav-link" href="compose.html">Docker Compose</a></li>
+        <li class="nav-item"><a class="nav-link" href="volumes.html">Volyymit</a></li>
+        <li class="nav-item"><a class="nav-link" href="notes.html">Muistiinpanot</a></li>
+      </ul>
+     </div>
+    </div>
+   </nav> 
+
+  <!-- Sivun sisältö -->
+  <div class="container">
+    <h1 class="mb-4">Docker</h1>
+    <p>Docker on virtualisointialusta, jonka avulla voidaan luoda, hallita ja käyttää sovelluksia "konttien" avulla. Nämä kontit ovat
+      kevyitä ja eristettyjä ympäristöjä, jotka sisältävät kaiken mitä sovellus vaatii toimiakseen. Näin sovellus voi toimia missä tahansa
+      ympäristössä, riippumatta käyttöjärjestelmästä. Virtualisointi parantaa myös turvallisuutta, sillä virtuaaliympäristöt ovat eristettyjä isäntäkoneen käyttöjärjestelmästä.
+    <h3 class="mt-4">Syitä Dockerin käyttöön</h3>
+    <ul>
+      <li><strong>Ympäristön yhdenmukaisuus:</strong> Docker-kontit varmistavat, että sovellus toimii samalla tavalla kehityksestä tuotantoon.</li>
+      <li><strong>Helppo jakelu:</strong> Sovellukset ja niiden riippuvuudet voidaan pakata yhteen konttiin, mikä helpottaa jakelua ja käyttöönottoa.</li>
+      <li><strong>Resurssitehokkuus:</strong> Kontit jakavat isäntäjärjestelmän ytimen, mikä tekee niistä kevyempiä kuin perinteiset virtuaalikoneet.</li>
+      <li><strong>Skaalautuvuus:</strong> Dockerin avulla on helppo skaalata sovelluksia ylös tai alas tarpeen mukaan.</li>
+      <li><strong>Lokitus:</strong> Dockerin avulla voidaan helposti seurata yksittäisten konttien toimintaa ja virheitä.</li>
+    </ul>
+
+    <h3 class="mt-4">Dockerin peruskäsitteitä</h3>
+    <ul>
+      <li><strong>Kontti (Container):</strong> Käytännössä suoritettava sovellus, joka on eristetty ympäristössä.</li>
+      <li><strong>Kuva (Image):</strong> Kuvat ovat "valmiita" kontteja, joita käytetään konttien luomiseen.</li>
+      <li><strong>Dockerfile:</strong> Tekstitiedosto, joka sisältää ohjeet kuvaan luomiseen.</li>
+      <li><strong>Docker Compose:</strong> Työkalu, jolla voidaan määritellä ja käynnistää useampi kontti yhdessä.</li>
+      <li><strong>Docker Volyymit (Volumes):</strong> Pysyvä tallennustila(t), jota kontit voivat hyödyntää datan säilyttämiseen.</li>
+      <li><strong>Docker Networks:</strong> Käytetään konttien väliseen viestintään ja verkkokonfiguraatioihin.</li>
+    </ul>
+    <p>Yllä mainituista Compose ja Volyymit esitellään omilla sivuillaan. Dockerfile esitellään seuraavaksi.</p>
+
+    <h3 class="mt-4">Dockerfile</h3>
+    <p>Tämä sivusto on toteutettu Docker-pohjaisena. Täten kuka tahansa voi käynnistää sen helposti ja se toimii paikallisesti.</p>
+    <p>Sivusto käyttää Nginx-palvelinta, tarkemmin tämän kevyttä alpine-jakelua.</p>
+    <p>Alla on esitelty tämän sivuston Dockerfile</p>
+    <pre><code>FROM: nginx:alpine
+COPY ./public /usr/share/nginx/html
+    </code></pre>
+    <p>Ensimmäisen rivin FROM kertoo käytettävän kuvan, eli tässä tapauksessa Nginx:n alpine-jakelun.
+      Tämän jälkeen COPY-komento kopioi sivustoprojektin rakenteen public-kansion Nginx-kuvan html-hakemistoon.
+      Näin kontin käynnistyessä Nginx-palvelin osaa hakea sivuston sisällön oikeasta paikasta, ja esitellä sen käyttäjälle.
+      Kaikki tämä tapahtuu Dockerin avulla; käyttäjän ei tarvitse asentaa palvelinohjelmistoa tai muuta erikseen.
+    </p>
+    <p>Edellä mainittujen lisäksi, Dockerfile voi sisältää useita muita komentoja. Näitä ovat esimerkiksi:</p>
+    <ul>
+      <li><strong>RUN:</strong> Suorittaa komentoja kuvan rakentamisen aikana, kuten ohjelmistojen asennuksia.
+      Esimerkiksi linux-ympäristöissä apt-get update && apt-get install -y curl</li>
+      <li><strong>ENV:</strong> Määrittelee ympäristömuuttujia kontille.</li>
+      <li><strong>EXPOSE:</strong> Kontin käyttämät portit.</li>
+      <li><strong>ENTRYPOINT:</strong>"Pääkomento", esim. ["python3"]</li>
+      <li><strong>CMD:</strong> Määrittelee oletuskomennon, joka suoritetaan, kun kontti käynnistyy.
+      Esimerkiksi CMD ["python3", "app.py"], yhdessä ENTRYPOINT esimerkin kanssa, tämä vastaa: "python3 app.py"</li>
+      <li><strong>WORKDIR:</strong> Määrittelee työskentelyhakemiston kontissa.</li>
+      <li><strong>VOLUME</strong>Määrittelee kontin käyttämät volyymit.</li>
+    </ul>
+    
+    <h3 class="mt-4">Docker Network</h3>
+    <p>Docker Network, eli konttien verkko mahdollistaa konttien keskinäisen kommunikaation. Se määrittelee myös miten kontit näkyvät ulospäin.
+      Jokaiselle kontille muodostuu oma verkkonimi ja IP-osoite. Jos verkkoa ei ole määritelty, luo Docker automaattisen "bridge"-verkon.
+      Mikäli konteille määritellään erillinen verkko, eivät ne pysty kommunikoimaan oletusverkossa olevien konttien kanssa. Jokainen kontti voi
+      siis kommunikoida vain saman verkon sisäpuolella olevien konttien kanssa. Oletusverkko on eristetty isäntäkoneesta, eikä se näy ulospäin.
+      <br>
+      Mikäli kontin halutaan käyttävän isäntäkoneen verkkoa, määritellään kontin ajokäskyyn parametri: "--network=host".
+      <br>
+      Kontti voidaan myös eristää verkosta kokonaan ajokäskyn parametrilla: "--network=none".
+    </p>
+
+    <h3 class="mt-4">Konttien ajokäskyt</h3>
+    <p>Konttien ajokäskyt eivät ole yksinkertaisimmasta päästä, sillä Dockerfilen määritykset vaikuttavat osaltaan siihen, millaisilla parametreilla käsky tulee antaa.
+      Esimerkiksi tämä sivusto toimii HTTP:lla, jolloin kontin portiksi on määritetty portti 80. Isännältä käytetään porttia 8080.
+      Tämän seurauksena kontin ajokäskyssä tulee olla porttien määritys "-p 8080:80", jotta sivusto toimii selaimessa oikein.
+      <br>
+      Kontin ajokäsky alkaa aina komennolla "docker run", jota seuraavata tarvittavat parametrit, sekä kuvan nimi.
+      <br>
+      Hyödyllisiä parametereja ovat mm.:
+    <ul>
+      <li><strong>-it:</strong> Interaktiivinen ajo, käyttäjä pääsee kontin sisälle</li>
+      <li><strong>--rm:</strong> Poistaa kontin automaattisesti, kun se pysähtyy. Tämä huolehtii siitä ettei kontti jää turhaan pyörimään taustalle, mikäli sen tarkoitus on kertaluonteinen.</li>
+      <li><strong>-e:</strong> Ympäristömuuttuja. Näitä voi käyttää useita, esim. "docker run -e USER=admin -e PASS=secret myapp"</li>
+      <li><strong>-d:</strong> "detached" tila, eli kontti ajetaan taustalla.</li>
+      <li><strong>-p:</strong> Porttien kartoitus isännän ja kontin välillä. Muodossa isäntä:kontti, esim. 8080:80</li>
+      <li><strong>--name:</strong> Määrittelee kontin nimen, jolla sitä voidaan myöhemmin kutsua.</li>
+      <li><strong>-v:</strong> Määrittelee volyymit, muodossa isäntä:kontti, esim. /host/path:/container/path</li>
+    </ul>
+     <br>
+      Mahdollisia parametreja on lukuisia. Voidaan esimerkiksi rajoittaa kontin muistin käyttöä, tai rajata CPU ydinten määrää.
+      Monimutkaisissa konteissa vaadittujen parametrien määrä kasvaakin nopeasti, ja näiden ajaminen voi olla hankalaa.
+      Docker toimiikin parhaiten kun palvelut jaetaan useampaan erilliseen, yksinkertaisempaan konttiin. Suhteellisen pienikin sovellus voi toimia esimerkiksi neljän kontin yhteistuumin.
+      Aina tämä ei kuitenkaan ole mahdollista. Tällöin apuna toimii Docker Compose, joka on esitelty omalla sivullaan. Löydät Docker Composen sivun yläreunan navigointipalkista. 
+    </p>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

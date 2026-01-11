@@ -1,0 +1,15 @@
+services:
+  web:
+    build: ./web
+    ports:
+      - "8080:80"
+
+  notes:
+    image: dumbwareio/dumbpad:latest
+    ports:
+    - "8081:3000"
+    volumes:
+    - notes-data:/app/data
+
+volumes:
+  notes-data:

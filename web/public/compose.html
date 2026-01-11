@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <title>Docker esittely</title>
+</head>
+<body>
+  <!-- Navigaatio --> 
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4"> 
+    <div class="container-fluid"> 
+      <a class="navbar-brand" href="index.html">Docker Demo</a> 
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav">
+        <li class="nav-item"><a class="nav-link" href="docker.html">Docker</a></li>
+        <li class="nav-item"><a class="nav-link" href="compose.html">Docker Compose</a></li>
+        <li class="nav-item"><a class="nav-link" href="volumes.html">Volyymit</a></li>
+        <li class="nav-item"><a class="nav-link" href="notes.html">Muistiinpanot</a></li>
+      </ul>
+     </div>
+    </div>
+   </nav> 
+
+  <!-- Sivun sisältö -->
+  <div class="container">
+    <h1 class="mb-4">Docker Compose</h1>
+    <p>Docker Compose on työkalu, jolla voidaan määritellä ja käynnistää useampi Docker-kontti yhdessä.
+      Se käyttää yksinkertaista YAML-tiedostoa, joka määrittelee konttien käyttäytymisen. YAML muistuttaa JSON:ia, mutta on helpommin luettavaa.
+      Toisaalta YAML on tarkka sisennyksistä, mikä tekee siitä vaikeampaa, etenkin linux-pohjaisilla tekstieditoreilla.
+      Compose helpottaa monimutkaisten konttien käyttöä, sillä niiden vaatimat parametrit voidaan määritellä valmiiksi Docker Compose-tiedostoon.</p>
+
+    <h3 class="mt-4">Docker Compose -tiedosto</h3>
+    <p>Alla on esitelty tämän sivuston Docker Compose -tiedosto:</p>
+    <pre><code>services:
+  web:
+    build: ./web
+    ports:
+      - "8080:80"
+  
+  notes:
+    image: ghcr.io/markusmcnugen/notepad
+    ports:
+    - "8081:3000"
+    volumes:
+    - notes-data:/data
+
+volumes:
+  notes-data:
+  </code></pre>
+    <p>Yllä esitellyssä tiedostossa määritellään, että palvelu "web" (tämä sivusto) rakennetaan käyttämällä Dockerfile-tiedostoa web-kansiosta,
+      kun taas muistiinpano-sovelluksena käytetään valmista kuvaa, joka löytyy GitHubin Container Registry:stä (ghcr.io).
+      web-palvelun Docker-portti 80 kartoitetaan isäntäkoneen porttiin 8080. Ilman Docker Composea tämä vaatisi käyttäjältä porttien määrittelyn aina kontin käynnistyksen yhteydessä:
+      <pre><code>docker run -d -p 8080:80 *kontin_nimi*</code></pre>
+      Lisäksi tällä sivustolla on muistiinpano-sovellus, joka vaatisi rinnakkaisen kontin käynnistämisen erikseen.
+      Tämä rinnakkainen kontti tarvitsisi porttimäärittelyn lisäksi myös volyymin määrittelyn:
+      <br>
+      <br>
+      <pre><code>docker run -d -p 8081:3000 -v notes-data:/data notepad</code></pre>
+      Koska kaikki on jo määritelty Composen avulla, ei käyttäjän tarvitse ajaa kuin komento:
+      <br>
+      <br>
+      <pre><code>docker compose up -d</code></pre>
+      Parametri -d, ei ole pakollinen, mutta ilman sitä, käyttäjä näkee kontin lokit suoraan terminaalissa. Yksinkertaisimmillaan kontit
+      voidaankin ajaa käyntiin komennolla: "docker compose up", ja pysäyttää komennolla "docker compose down". Tämä on huomattava etu, sillä
+      kuka tahansa voi käynnistää koko ympäristön, ilman mitään manuaalisia määrityksiä.
+      <br>
+      <br>
+      Toinen hyöty Composessa on palveluiden välisen verkon luominen automaattisesti. Koska tämä sivusto vaatii toimiakseen kaksi konttia, tarvitaan
+      näiden välille Docker-verkko. Composen luoma verkko sisältää vain nämä kaksi konttia, joten se ei kuuluu Dockerin oletusverkkoon.
+      Yksinkertaistettuna, liikenne isäntä koneen porteissa 8080 ja 8081 ohjataan portteihin 80 ja 3000. Tämän jälkeen
+      Composen luoma verkko ohjaa liikenteen Dockerin sisäisessä verkossa oikeisiin kontteihin. Molemmille konteille on muodostunut oma IP-osoitteensa, ja ne kuuntelevat vain itselleen määriteltyjä portteja.
+      <br>
+      <br>
+      Tämä esimerkki toimii tälle yksinkertaiselle, staattiselle sivustolle, mutta mikäli kyseessä olisi dynaaminen web-sovellus, mahdollistaisi Compose sen skaalaamisen yksinkertaisesti määrittämällä: "docker compose up --scale web=n", jossa n on vaadittavien web-konttien määrä.
+      Tämä mitoitettaisiin palvelun kuormituksen mukaan. Toki tämä olisi manuaalinen toimenpide, mutta automaattinen skaalaus on mahdollista toteuttaa erillisillä työkaluilla, kuten Kubernetesillä.
+    </p>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

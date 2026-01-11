@@ -1,0 +1,13 @@
+# Docker / runtime data
+notes-data/
+data/
+*.log
+
+# Node / web
+node_modules/
+
+# Env
+.env
+
+# OS
+.DS_Store
